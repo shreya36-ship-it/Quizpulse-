@@ -1,6 +1,23 @@
-import { createBrowserClient } from "@supabase/ssr";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key";
-
-export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
+[System.IO.File]::WriteAllLines("frontend\src\lib\supabase.ts", @(
+  'import { createBrowserClient } from "@supabase/ssr";',
+  'import type { SupabaseClient } from "@supabase/supabase-js";',
+  '',
+  'let client: SupabaseClient | null = null;',
+  '',
+  'function getSupabaseClient(): SupabaseClient {',
+  '  if (!client) {',
+  '    const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim() || "https://placeholder.supabase.co";',
+  '    const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim() || "placeholder-anon-key";',
+  '    client = createBrowserClient(supabaseUrl, supabaseAnonKey);',
+  '  }',
+  '  return client;',
+  '}',
+  '',
+  'export const supabase = new Proxy({} as SupabaseClient, {',
+  '  get(_target, prop) {',
+  '    const instance = getSupabaseClient();',
+  '    const value = Reflect.get(instance, prop, instance);',
+  '    return typeof value === "function" ? value.bind(instance) : value;',
+  '  },',
+  '});'
+))
